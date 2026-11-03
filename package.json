@@ -1,0 +1,492 @@
+{
+  "name": "codeveil",
+  "displayName": "Codeveil",
+  "description": "Discord Rich Presence for VS Code that shows you're working without leaking what you're working on.",
+  "version": "0.1.0",
+  "publisher": "t4zc4t",
+  "license": "MIT",
+  "icon": "assets/logo.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/t4zc4t/Codeveil"
+  },
+  "bugs": {
+    "url": "https://github.com/t4zc4t/Codeveil/issues"
+  },
+  "engines": {
+    "vscode": "^1.144.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "discord",
+    "rich presence",
+    "privacy",
+    "status",
+    "activity"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeveil.menu",
+        "title": "Open menu",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.toggle",
+        "title": "Turn on / off",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.enable",
+        "title": "Turn on",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.disable",
+        "title": "Turn off",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.pause",
+        "title": "Pause for a while",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.setPrivacy",
+        "title": "Change privacy mode",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.toggleDecoy",
+        "title": "Toggle decoy files",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.shuffleDecoy",
+        "title": "Show a new decoy file",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.hideThisWorkspace",
+        "title": "Hide or unhide this workspace",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.preview",
+        "title": "Preview what Discord sees",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.reconnect",
+        "title": "Reconnect to Discord",
+        "category": "Codeveil"
+      },
+      {
+        "command": "codeveil.setClientId",
+        "title": "Set Discord application ID",
+        "category": "Codeveil"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codeveil.toggle",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d"
+      },
+      {
+        "command": "codeveil.setPrivacy",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p"
+      }
+    ],
+    "configuration": {
+      "title": "Codeveil",
+      "properties": {
+        "codeveil.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "Turn Codeveil on or off. Set it to `false` in a workspace's settings to never share that workspace."
+        },
+        "codeveil.discord.clientId": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Discord application ID that the card is shown under. The app's name is what people see after **Playing**."
+        },
+        "codeveil.privacy.mode": {
+          "type": "string",
+          "enum": [
+            "open",
+            "focus",
+            "ghost"
+          ],
+          "default": "open",
+          "enumDescriptions": [
+            "Shows file, project and language",
+            "Shows you're working and the language, never the file or project",
+            "Only shows that you're coding"
+          ],
+          "description": "How much the card gives away."
+        },
+        "codeveil.privacy.showFileName": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the file name (open mode only)."
+        },
+        "codeveil.privacy.showWorkspaceName": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the workspace/project name (open mode only)."
+        },
+        "codeveil.privacy.showLanguage": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the language and its icon (open and focus modes)."
+        },
+        "codeveil.privacy.showBranch": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Allow the `{branch}` variable to show the git branch. Off by default, branch names can leak what you're building."
+        },
+        "codeveil.privacy.showRepoButton": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Add a **View repository** button with the origin remote. Off by default so your GitHub stays private. Credentials in the remote are always stripped."
+        },
+        "codeveil.privacy.showProblems": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Allow `{errors}`, `{warnings}` and `{problems}`."
+        },
+        "codeveil.privacy.showCursor": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Allow `{line}` and `{col}`."
+        },
+        "codeveil.privacy.hiddenWorkspaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Workspace names or folder paths (globs work, like `client-*` or `**/work/**`) that always use the **hidden workspace mode**."
+        },
+        "codeveil.privacy.hiddenWorkspaceMode": {
+          "type": "string",
+          "enum": [
+            "focus",
+            "ghost"
+          ],
+          "default": "focus",
+          "description": "Mode used for hidden workspaces."
+        },
+        "codeveil.privacy.sensitiveFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/.env*",
+            "**/*secret*",
+            "**/*credential*",
+            "**/*password*",
+            "**/*.pem",
+            "**/*.key",
+            "**/*.p12",
+            "**/*.pfx",
+            "**/id_rsa*",
+            "**/id_ed25519*",
+            "**/.npmrc",
+            "**/.pypirc",
+            "**/.netrc",
+            "**/*.kdbx",
+            "**/.git-credentials",
+            "**/.ssh/**"
+          ],
+          "markdownDescription": "Files that are never named on the card. Their name is swapped for **masked file text**."
+        },
+        "codeveil.privacy.maskedFileText": {
+          "type": "string",
+          "default": "a private file",
+          "description": "Shown instead of a sensitive file's name."
+        },
+        "codeveil.privacy.maskedWorkspaceText": {
+          "type": "string",
+          "default": "a private project",
+          "description": "Shown instead of the workspace name when it's hidden."
+        },
+        "codeveil.privacy.workspaceAliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "Show a different name for a workspace, like `{ \"acme-internal\": \"Side project\" }`."
+        },
+        "codeveil.privacy.redactSecrets": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scrub anything that looks like a token, key, hash or email address from the card before it's sent."
+        },
+        "codeveil.idle.timeout": {
+          "type": "number",
+          "default": 300,
+          "minimum": 0,
+          "description": "Seconds without typing, moving the cursor or focusing VS Code before you count as idle. 0 turns idle detection off."
+        },
+        "codeveil.idle.action": {
+          "type": "string",
+          "enum": [
+            "showIdle",
+            "hide",
+            "stayActive"
+          ],
+          "default": "showIdle",
+          "enumDescriptions": [
+            "Show the idle text",
+            "Remove the card while idle",
+            "Hide idling: keep the card exactly as if you were still working"
+          ],
+          "description": "What happens when you go idle."
+        },
+        "codeveil.decoy.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show fake files on the card instead of the real one, swapped at random times."
+        },
+        "codeveil.decoy.source": {
+          "type": "string",
+          "enum": [
+            "generated",
+            "custom",
+            "workspace"
+          ],
+          "default": "generated",
+          "enumDescriptions": [
+            "Made-up but realistic file names",
+            "Pick from your decoy file list",
+            "Random real files from this workspace (sensitive files are skipped)"
+          ],
+          "description": "Where decoy file names come from."
+        },
+        "codeveil.decoy.files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Your own decoy files for the `custom` source, like `src/router.ts` or `notes.md`."
+        },
+        "codeveil.decoy.language": {
+          "type": "string",
+          "enum": [
+            "match",
+            "random"
+          ],
+          "default": "match",
+          "enumDescriptions": [
+            "Fake files use the language you're really writing",
+            "Any common language"
+          ],
+          "description": "Language of generated decoy files."
+        },
+        "codeveil.decoy.interval": {
+          "type": "number",
+          "default": 6,
+          "minimum": 1,
+          "description": "Average minutes between decoy swaps."
+        },
+        "codeveil.decoy.jitter": {
+          "type": "number",
+          "default": 50,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "How random the swap timing is, in percent of the interval."
+        },
+        "codeveil.decoy.whileIdle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep swapping decoy files while idle (pairs well with idle action: stayActive)."
+        },
+        "codeveil.timer": {
+          "type": "string",
+          "enum": [
+            "session",
+            "workspace",
+            "file",
+            "off"
+          ],
+          "default": "session",
+          "description": "What the elapsed timer counts from."
+        },
+        "codeveil.resetTimerOnIdle": {
+          "type": "boolean",
+          "default": false,
+          "description": "Restart the timer when you come back from idle."
+        },
+        "codeveil.images.languageIcon": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use the language icon as the big image."
+        },
+        "codeveil.images.smallImage": {
+          "type": "string",
+          "enum": [
+            "status",
+            "logo",
+            "none"
+          ],
+          "default": "status",
+          "enumDescriptions": [
+            "Editor, debug or idle badge",
+            "Codeveil logo",
+            "No small image"
+          ],
+          "description": "Small image in the corner of the big one."
+        },
+        "codeveil.images.largeText": {
+          "type": "string",
+          "default": "Writing {language}",
+          "description": "Tooltip when hovering the big image."
+        },
+        "codeveil.images.baseUrl": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Host your own icon set. Leave empty for the built-in icons. Files must be named like the ones in `assets/icons`."
+        },
+        "codeveil.buttons": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^https://"
+              }
+            },
+            "required": [
+              "label",
+              "url"
+            ]
+          },
+          "default": [],
+          "markdownDescription": "Up to two custom buttons, like a portfolio link. Other people see them, you don't."
+        },
+        "codeveil.statusDisplay": {
+          "type": "string",
+          "enum": [
+            "name",
+            "state",
+            "details"
+          ],
+          "default": "name",
+          "enumDescriptions": [
+            "Member list shows the app name",
+            "Member list shows the second line",
+            "Member list shows the top line"
+          ],
+          "description": "What the Discord member list shows next to your name."
+        },
+        "codeveil.text.open.details": {
+          "type": "string",
+          "default": "Editing {file}",
+          "markdownDescription": "Top line on the card in open mode. See **Text variables** in the README."
+        },
+        "codeveil.text.open.state": {
+          "type": "string",
+          "default": "In {workspace}",
+          "markdownDescription": "Second line on the card in open mode."
+        },
+        "codeveil.text.focus.details": {
+          "type": "string",
+          "default": "Working on a project",
+          "markdownDescription": "Top line on the card in focus mode. See **Text variables** in the README."
+        },
+        "codeveil.text.focus.state": {
+          "type": "string",
+          "default": "Writing {language}",
+          "markdownDescription": "Second line on the card in focus mode."
+        },
+        "codeveil.text.ghost.details": {
+          "type": "string",
+          "default": "Coding",
+          "markdownDescription": "Top line on the card in ghost mode. See **Text variables** in the README."
+        },
+        "codeveil.text.ghost.state": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Second line on the card in ghost mode."
+        },
+        "codeveil.text.debugging.details": {
+          "type": "string",
+          "default": "Debugging {file}",
+          "markdownDescription": "Top line on the card while debugging (open mode). See **Text variables** in the README."
+        },
+        "codeveil.text.debugging.state": {
+          "type": "string",
+          "default": "In {workspace}",
+          "markdownDescription": "Second line on the card while debugging (open mode)."
+        },
+        "codeveil.text.browsing.details": {
+          "type": "string",
+          "default": "Browsing files",
+          "markdownDescription": "Top line on the card when no file is open. See **Text variables** in the README."
+        },
+        "codeveil.text.browsing.state": {
+          "type": "string",
+          "default": "In {workspace}",
+          "markdownDescription": "Second line on the card when no file is open."
+        },
+        "codeveil.idle.text.details": {
+          "type": "string",
+          "default": "Idling",
+          "markdownDescription": "Top line on the card while idle. See **Text variables** in the README."
+        },
+        "codeveil.idle.text.state": {
+          "type": "string",
+          "default": "Away from the keyboard",
+          "markdownDescription": "Second line on the card while idle."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --outfile=dist/extension.js --minify",
+    "watch": "npm run build -- --watch --sourcemap",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "npm run build && vsce package --no-dependencies",
+    "vscode:prepublish": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/vscode": "^1.144.0",
+    "@vscode/vsce": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.4"
+  }
+}
